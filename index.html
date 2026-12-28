@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ten a Day: general knowledge quiz for everyone</title>
+<meta name="description" content="A free general knowledge quiz for everyone. Pick a subject, beat the timer and see the reason behind every answer. A new daily quiz arrives at midnight.">
+<meta name="claude:search" content="A free general knowledge quiz for everyone. Visitors pick a subject from a small periodic table, then answer ten timed questions while the liquid in a test tube drains. Every answer comes with a short reason. Each subject box fills with colour as the best score grows, and a flask layered in the subject colours shows the result. One shared quiz each day. Deep Prussian blue, thin lines. Also known as a trivia game, GK quiz or science quiz.">
+<meta name="theme-color" content="#03243b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ten a Day: general knowledge quiz for everyone">
+<meta property="og:description" content="Pick a subject, beat the timer and see the reason behind every answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2303243b'/%3E%3Cpath d='M9.500 20h13l3 6H6.500z' fill='%2367b7e1'/%3E%3Cpath d='M13 5v8L6 26h20l-7-13V5M11 5h10' fill='none' stroke='%23f1f7f9' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap">
+<style>
+@property --lv{syntax:'<percentage>';inherits:true;initial-value:0%}
+:root{
+  color-scheme:dark;
+  --field:#03243b;   /* Prussian blue */
+  --raised:#0b3350;
+  --rule:#1d4a67;    /* dividing lines */
+  --line:#477591;    /* edges of buttons and boxes */
+  --text:#f1f7f9;
+  --soft:#adc8d6;
+  --ink:#04202f;
+  --good:#a9e6cd;
+  --bad:#ffab97;
+  --c:#67b7e1;       /* colour of the current subject */
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--field);color:var(--text);font:400 18px/1.5 Jost,Futura,"Century Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{flex:1}
+h1,h2,p{margin:0}
+h1,h2{font-weight:500;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+p{max-width:58ch;text-wrap:pretty}
+strong{font-weight:500}
+.wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+.soft{color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button,.btn{font-family:inherit;font-size:17px;font-weight:500;line-height:1.2;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;min-height:48px;padding:12px 22px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+button:hover,.btn:hover{border-color:var(--text)}
+.solid{background:var(--text);border-color:var(--text);color:var(--ink)}
+.solid:hover{background:#fff}
+.link{border:0;padding:0;min-height:44px;font-weight:400;color:var(--soft);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.link:hover{color:var(--text)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[tabindex="-1"]{outline:0}
+
+/* Header and footer */
+.top{display:flex;justify-content:space-between;align-items:center;min-height:76px}
+#logo{border:0;padding:0;font-size:22px;letter-spacing:-.01em}
+#streak{font-size:16px;color:var(--soft)}
+footer{border-top:1px solid var(--rule);font-size:16px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:12px}
+footer .link{font-size:16px}
+
+/* Home */
+#home{padding-top:clamp(8px,5vh,52px);padding-bottom:52px}
+h1{font-size:clamp(35px,5.4vw,60px)}
+h1 span{display:inline-block}
+.lead{max-width:none;margin-top:14px;font-size:clamp(18px,1.9vw,21px);color:var(--soft)}
+.invite{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:26px;padding:14px 14px 14px 20px;background:var(--raised);border:1px solid var(--line);border-radius:4px}
+.table{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:clamp(26px,4vw,42px)}
+.el{position:relative;aspect-ratio:1;padding:0;overflow:hidden;background:#ffffff0a;--lv:var(--best);transition:--lv .5s cubic-bezier(.2,.7,.2,1),border-color .2s}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;padding:9px 12px 11px}
+.face .n{font-size:15px;font-weight:400;color:var(--soft)}
+.face .sy{margin-top:auto;font-size:clamp(34px,4.3vw,48px);line-height:1;letter-spacing:-.02em;color:var(--c)}
+.face .nm{margin-top:5px;font-size:clamp(14px,1.5vw,16px);font-weight:400;line-height:1.2}
+.wet{background:var(--c);clip-path:inset(calc(100% - var(--lv)) 0 0 0)}
+.wet,.wet .n,.wet .sy{color:var(--ink)}
+@media(hover:hover){.el:hover{--lv:100%;border-color:var(--c)}}
+.el:active,.el:focus-visible{--lv:100%;border-color:var(--c)}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 32px;margin-top:12px;font-size:16px;color:var(--soft)}
+.time{display:flex;align-items:center;gap:6px 14px}
+.time label{position:relative;display:flex;align-items:center;min-height:44px}
+.time input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.time label span{padding:5px 12px;border-radius:4px;border:1px solid transparent}
+.time label:hover span{color:var(--text)}
+.time input:checked+span{border-color:var(--line);color:var(--text)}
+.time input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.opt3{display:flex}
+.day{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 28px;align-items:center;margin-top:clamp(24px,3.6vw,40px);padding-top:clamp(24px,3vw,34px);border-top:1px solid var(--rule)}
+.day .flask{width:92px}
+.day h2{font-size:clamp(25px,2.8vw,32px)}
+.day p{margin-top:6px;color:var(--soft)}
+.flask{display:block;height:auto}
+
+/* Quiz */
+#play{padding-bottom:52px}
+.head{display:flex;align-items:center;gap:18px;min-height:44px}
+.head .link{margin-inline-end:auto;text-decoration:none;white-space:nowrap}
+#cnt{white-space:nowrap}
+#cnt:empty{display:none}
+.link svg{flex:none}
+#cnt{font-size:16px;color:var(--soft)}
+.dots{display:flex;gap:7px}
+.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line)}
+.dots .now{border-color:var(--text);background:var(--text)}
+.dots .r{border-color:var(--c);background:var(--c)}
+.dots .w{border-color:var(--bad)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:clamp(32px,7vw,92px);align-items:start;margin-top:clamp(14px,6vh,64px)}
+.bench.off{grid-template-columns:minmax(0,1fr)}
+.tag{display:flex;align-items:center;gap:12px;color:var(--soft)}
+.tag b{width:40px;height:40px;display:grid;place-items:center;font-size:19px;font-weight:500;letter-spacing:-.01em;color:var(--c);border:1px solid var(--c);border-radius:4px}
+.q{margin:18px 0 26px;font-size:clamp(25px,3.3vw,38px);line-height:1.2;letter-spacing:-.012em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{justify-content:flex-start;gap:16px;min-height:62px;padding:11px 18px;text-align:start;font-size:19px;font-weight:400;background:#ffffff0a}
+.opt b{font-weight:500;color:var(--c)}
+.opt svg{flex:none;width:22px;height:22px;margin-inline-start:auto}
+.opt:hover:not([aria-disabled=true]){border-color:var(--c);background:#ffffff14}
+.opt[aria-disabled=true]{cursor:default}
+.opt.ok{background:#cdefe2;border-color:#cdefe2;color:var(--ink)}
+.opt.no{border-color:var(--bad);color:var(--bad)}
+.opt.dim{background:none;border-color:var(--rule);color:var(--soft)}
+.opt.ok b,.opt.no b,.opt.dim b{color:inherit}
+.why{display:flex;justify-content:space-between;align-items:center;gap:16px 32px;margin-top:20px;min-height:82px}
+.why .y{color:var(--good)}.why .x{color:var(--bad)}
+#next{flex:none;scroll-margin-bottom:18px}
+.timer{display:grid;justify-items:start;gap:8px}
+.tube{display:block;width:116px;height:auto}
+.liq{transform:translateY(calc((1 - var(--p,1))*240px));fill:var(--c)}
+.low .liq,.low .flat i{fill:var(--bad);background:var(--bad)}
+.low .sec b{color:var(--bad)}
+.flat{display:none}
+.sec{width:80px;text-align:center;line-height:1.1}
+.sec b{display:block;font-size:46px;font-weight:400}
+.sec span{font-size:16px;color:var(--soft)}
+
+/* Result */
+.res{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px clamp(32px,6vw,72px);align-items:center}
+.res .flask{width:100%}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes rise{from{transform:translateY(140px)}}
+.res h1{font-size:clamp(24px,3vw,34px)}
+.score{margin:8px 0 14px;font-size:clamp(76px,11vw,124px);line-height:.95;letter-spacing:-.045em}
+.acts{margin-top:22px}
+#said:not(:empty){margin-top:12px}
+.more{margin:40px 0 14px;font-size:20px;letter-spacing:0}
+.chip{padding-inline:12px 18px;font-weight:400}
+.chip b{font-weight:500;color:var(--c);font-size:19px}
+.chip:hover{border-color:var(--c)}
+.all{margin-top:36px;border-top:1px solid var(--rule)}
+.all summary{display:flex;align-items:center;justify-content:space-between;min-height:62px;font-weight:500;cursor:pointer;list-style:none}
+.all summary::-webkit-details-marker{display:none}
+.all summary::after{content:"";width:9px;height:9px;margin:-4px 6px 0 0;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s}
+.all[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.all ol{margin:0;padding:0;list-style:none}
+.all li{padding:18px 0;border-top:1px solid var(--rule)}
+
+/* Data window and consent bar */
+dialog,#ask{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:6px}
+dialog{width:min(560px,calc(100vw - 32px));max-height:84vh;padding:26px}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#001220cc}
+dialog h2{font-size:27px;margin-bottom:10px}
+#log{list-style:none;margin:16px 0 20px;padding:0;overflow:auto}
+#log li{padding:11px 0;border-top:1px solid var(--line)}
+#log code{font:400 14px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--soft);overflow-wrap:anywhere}
+#ask{position:fixed;z-index:3;inset:auto 16px 16px;max-width:470px;padding:18px;display:grid;gap:14px}
+
+@media(max-width:760px){
+  .top{min-height:60px}
+  .playing .top{display:none}
+  .playing #play{padding-top:6px}
+  .table{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .face{padding:7px 9px 9px}
+  .face .n{font-size:14px;line-height:1.2}
+  .face .sy{font-size:clamp(31px,9vw,48px)}
+  .face .nm{font-size:14px;margin-top:3px}
+  .bench{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:8px}
+  .timer{order:-1;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:stretch;gap:14px}
+  #glass{display:none}
+  .flat{display:block;position:relative;height:18px;padding:2.5px;padding-inline-start:0;border:1.5px solid var(--text);border-inline-start:0;border-radius:0 9px 9px 0;margin-inline-start:4px}
+  .flat::before{content:"";position:absolute;inset:-5px auto -5px -4px;width:4px;border-radius:2px;background:var(--text)}
+  .flat i{display:block;height:100%;width:calc(var(--p,1)*100%);background:var(--c);border-radius:0 6px 6px 0}
+  .sec{width:auto;display:flex;align-items:baseline;gap:6px}
+  .sec b{font-size:26px;min-width:1.2em;text-align:end}
+  .q{margin:14px 0 20px}
+  .why{flex-direction:column;align-items:stretch;min-height:132px;margin-top:16px;justify-content:flex-start}
+}
+@media(max-width:600px){
+  .opts{grid-template-columns:minmax(0,1fr);gap:8px}
+  .opt{min-height:54px;font-size:18px}
+  .day{grid-template-columns:auto minmax(0,1fr);gap:16px}
+  .day .flask{width:66px}
+  .day .solid{grid-column:1/-1}
+  .res{grid-template-columns:minmax(0,1fr)}
+  .res .flask{width:150px}
+  .under{gap:14px 32px;margin-top:14px}
+  .time{flex-wrap:wrap;gap:2px 14px}
+  .time label:first-child span{margin-inline-start:0}
+  .acts{display:grid;grid-template-columns:1fr 1fr}
+  .acts .solid{grid-column:1/-1}
+}
+@media(max-width:380px){.head{gap:12px}.dots{gap:5px}.dots i{width:9px;height:9px}.face{padding-inline:6px}.face .nm{font-size:13px;letter-spacing:-.01em}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top wrap"><button id="logo">Ten a Day</button><span id="streak"></span></header>
+
+<main id="home" class="wrap">
+  <h1><span>Pick a subject.</span> <span>Test what you know.</span></h1>
+  <p class="lead">A general knowledge quiz for everyone. Ten questions a round, with the reason after each answer.</p>
+  <div class="invite" id="invite" hidden></div>
+  <div class="table" id="table"></div>
+  <p class="soft" id="load">Loading the questions…</p>
+  <div class="under" id="under" hidden>
+    <span>Each box fills up as your best score grows.</span>
+    <div class="time" role="radiogroup" aria-labelledby="tl"><span id="tl">Time per question</span><div class="opt3">
+      <label><input type="radio" name="time" id="t20" value="20"><span>20 seconds</span></label><label><input type="radio" name="time" id="t40" value="40"><span>40 seconds</span></label><label><input type="radio" name="time" id="t0" value="0"><span>No timer</span></label></div></div>
+  </div>
+  <section class="day" id="day" hidden></section>
+</main>
+
+<main id="play" class="wrap" hidden>
+  <div class="head"><button class="link" id="back"><svg viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>All subjects</button><div class="dots" id="dots" aria-hidden="true"></div><span id="cnt"></span></div>
+  <div class="bench" id="bench">
+    <section id="card" aria-label="Quiz"></section>
+    <aside class="timer" id="timer" aria-hidden="true"><div id="glass"></div><div class="flat"><i></i></div><div class="sec"><b id="sec"></b><span>seconds</span></div></aside>
+  </div>
+</main>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<footer><div class="wrap"><span>Made by Puru Pokhrel</span><button class="link" id="openData">What this page records</button></div></footer>
+
+<dialog id="data" aria-labelledby="dh">
+  <h2 id="dh">What this page records</h2>
+  <p>Your country and city, your type of device, and the taps listed here. It never asks for your name or email.</p>
+  <p class="soft" id="gaState" style="margin-top:8px"></p>
+  <ul id="log" tabindex="0" aria-label="What was recorded"></ul>
+  <div class="row"><button class="solid" id="closeData">Close</button><button id="optout" hidden></button></div>
+</dialog>
+<div id="ask" hidden role="region" aria-label="Analytics choice">
+  <p>Can we count this visit with Google Analytics? It shows us which questions are too hard.</p>
+  <div class="row"><button class="solid" id="yes">Yes, count me</button><button id="no">No thanks</button></div>
+</div>
+
+<script>
+{
+/* =====================================================================
+   SETTINGS
+   GA_ID      Paste your Google Analytics Measurement ID between the
+              quotes, for example 'G-ABC123DEF4'.
+   QUESTIONS  The file with the questions. One row is one question:
+              subject, level (1 easy to 3 hard), question, right answer,
+              wrong 1, wrong 2, wrong 3, why. A new subject name makes a
+              new box. A Google Sheet published as CSV also works: paste
+              its link here.
+   ===================================================================== */
+const GA_ID = '';
+const QUESTIONS = 'questions.csv';
+const PER_QUIZ = 10;
+const COLORS = ['#EE8267', '#EFAE5E', '#EBD67A', '#B5CC7C', '#6CC5A1', '#67B7E1', '#98A6EC', '#C397DE', '#F0A3B5', '#8FD8D2', '#D9BD94', '#B9C7D3'];
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const mod = (a, n) => (a % n + n) % n;
+const mem = {
+  get(k) { try { return JSON.parse(localStorage.getItem('tad2_' + k)) } catch { return null } },
+  set(k, v) { try { localStorage.setItem('tad2_' + k, JSON.stringify(v)) } catch {} }
+};
+const hash = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+const mix = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+const url = new URLSearchParams(location.search);
+const num = (k, a, b) => { const v = parseInt(url.get(k), 10); return v >= a && v <= b ? v : null };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Google Analytics ----------
+   track() is called at each step of the quiz. Once GA_ID is filled in,
+   every call becomes one event in your Google Analytics reports. */
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments) }
+let sending = false;
+const log = [];
+const hosted = /^https?:$/.test(location.protocol) && !/claude|localhost|^127\./.test(location.hostname);
+function startGA() {
+  if (!GA_ID || sending || mem.get('off')) return;
+  sending = true;
+  gtag('js', new Date());
+  gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+  document.head.append(s);
+}
+function track(name, params = {}) {
+  if (sending && name !== 'page_view') gtag('event', name, params);   /* Google Analytics sends page_view by itself */
+  log.unshift([name, params]);
+  if ($('data').open) drawLog();
+}
+const MEANING = { page_view: 'You opened a page', quiz_start: 'You started a quiz', question_answer: 'You answered a question', quiz_complete: 'You finished a quiz', quiz_exit: 'You left a quiz early', share: 'You shared your score' };
+function drawLog() {
+  $('gaState').textContent = !GA_ID ? 'Google Analytics is not connected yet, so nothing leaves this page.' : mem.get('off') ? 'Counting is turned off in this browser.' : sending ? 'This visit is being counted.' : 'Waiting for your choice.';
+  $('log').innerHTML = log.map(([n, p]) => `<li>${MEANING[n]}<br><code>${n}${Object.keys(p).length ? ': ' + esc(Object.entries(p).map(([k, v]) => k + ' = ' + v).join(', ')) : ''}</code></li>`).join('');
+  $('optout').hidden = !GA_ID;
+  $('optout').textContent = mem.get('off') ? 'Count my visits again' : 'Stop counting my visits';
+}
+$('openData').onclick = () => { $('data').showModal(); drawLog() };
+$('closeData').onclick = () => $('data').close();
+$('optout').onclick = () => { mem.set('off', mem.get('off') ? null : 1); location.reload() };
+/* Visitors in Europe are asked first */
+const europe = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+$('yes').onclick = () => { mem.set('ok', 1); $('ask').hidden = true; startGA() };
+$('no').onclick = () => { mem.set('off', 1); $('ask').hidden = true };
+
+/* ---------- Questions ---------- */
+const Q = {}, SUBS = [];
+function rows(t) {   /* reads CSV with commas, semicolons or tabs, and text in quotes */
+  t = t.replace(/^\uFEFF/, '');
+  const first = t.split('\n')[0], sep = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0], out = [[]];
+  let f = '', quoted = false;
+  const cell = () => { out[out.length - 1].push(f.trim()); f = '' };
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quoted) { if (c !== '"') f += c; else if (t[i + 1] === '"') { f += c; i++ } else quoted = false }
+    else if (c === '"') quoted = true;
+    else if (c === sep) cell();
+    else if (c === '\n') { cell(); out.push([]) }
+    else if (c !== '\r') f += c;
+  }
+  cell();
+  return out;
+}
+function symbol(name) {   /* two letters, never the same for two subjects */
+  const w = name.replace(/[^\p{L}]/gu, '') || 'Qz', used = SUBS.map(s => s.sy), make = k => w[0].toUpperCase() + (w[k] || '').toLowerCase();
+  let k = 1; while (k < w.length - 1 && used.includes(make(k))) k++;
+  return make(k);
+}
+function build(text) {
+  rows(text).slice(1).forEach((r, i) => {
+    if (!r.some(Boolean)) return;
+    const [name, level, q, right, ...rest] = r, o = [right, ...rest.slice(0, 3).filter(Boolean)];
+    if (!name || !q || !right || o.length < 2) return console.warn('Question row ' + (i + 2) + ' was skipped: it needs a subject, a question, a right answer and a wrong answer.');
+    const id = 'q' + (hash(name + q) >>> 0).toString(36);
+    if (Q[id]) return;
+    let s = SUBS.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!s) { s = { name, ids: [], c: COLORS[SUBS.length % COLORS.length], sy: symbol(name) }; SUBS.push(s) }
+    s.ids.push(id);
+    Q[id] = { id, s, level: +level || 2, q, o, why: rest[3] || '' };
+  });
+  if (!SUBS.length) throw Error('No questions');
+}
+
+/* ---------- Today's quiz: the same ten for everyone on the same date ---------- */
+const DAY1 = Date.UTC(2026, 11, 28);
+const today = () => { const n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - DAY1) / 864e5) };
+const untilMidnight = () => { const n = new Date(), m = Math.ceil((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 6e4); return m < 60 ? m + ' minutes' : Math.floor(m / 60) + 'h ' + m % 60 + 'm' };
+function daily(d) {
+  const m = SUBS.length, got = new Set(), r = rng(d + 77);
+  const pick = (s, p) => { const n = s.ids.length, k = p + Math.floor(d / n) * n; return mix(s.ids, rng(hash(s.name) + Math.floor(k / n)))[mod(k, n)] };
+  for (let i = 0; got.size < PER_QUIZ && i < 60; i++) { const s = SUBS[mod(d * 2 + i, m)]; got.add(pick(s, mod(d, s.ids.length) + Math.floor(i / m) * Math.ceil(s.ids.length / 2))) }
+  return [...got].map(id => [Q[id].level + r() * .9, id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+const saved = d => { const m = mem.get('day' + d); return m && m.ids && m.ids.every(id => Q[id]) ? m : null };
+
+/* ---------- The quiz being played ----------
+   ids: its questions   ord: the order of the options   p: the picks (-1 is time up)   t: seconds */
+let S = null, t0 = 0, end = 0, raf = 0;
+const isDay = () => S.d !== undefined, N = () => S.ids.length;
+const hit = (m, i) => m.p[i] >= 0 && m.ord[i][m.p[i]] === 0;
+const wins = m => m.ids.filter((_, i) => hit(m, i));
+const score = () => wins(S).length, secs = () => Math.round(S.t.reduce((a, b) => a + b, 0));
+const clock = s => s < 60 ? s + (s === 1 ? ' second' : ' seconds') : Math.floor(s / 60) + 'm ' + s % 60 + 's';
+const limit = () => { const v = mem.get('time'); return v === null ? 20 : +v };
+const quizName = () => isDay() ? 'quiz_' + (S.d + 1) : S.s;
+const info = () => ({ quiz_type: isDay() ? 'daily' : 'subject', subject: isDay() ? 'All subjects' : S.s, ...(isDay() ? { quiz_number: S.d + 1 } : {}), timer: limit() || 'off' });
+const streak = () => { const s = mem.get('streak'); return s && s.last >= today() - 1 ? s.n : 0 };
+
+/* ---------- Drawings ---------- */
+let uid = 0;
+function flask(layers, of, label) {   /* one layer for each right answer, in its subject's colour */
+  const y = k => 226 - 126 * k / of, wall = v => 14 + Math.max(0, Math.min(v, 205) - 87) * 57 / 118, top = y(layers.length), id = 'fk' + ++uid, last = layers[layers.length - 1];
+  const ticks = label ? [2, 4, 6, 8, 10].map(k => { const v = y(of * k / 10), x = 100 + wall(v) - 5; return `<path d="M${x - 14} ${v}H${x}" stroke="${v > top + 1 ? 'var(--ink)' : 'var(--text)'}" opacity=".7"/>` }).join('') : '';
+  return `<svg class="flask" viewBox="0 0 200 240" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><clipPath id="${id}"><path d="M87.500 20V87L30.500 204Q22 225.500 43 225.500H157Q178 225.500 169.500 204L112.500 87V20Z"/></clipPath>
+  <g clip-path="url(#${id})"><g ${label ? 'class="rise"' : ''}>${layers.map((c, i) => c === layers[i + 1] ? '' : `<rect y="${y(i + 1)}" width="200" height="240" fill="${c}"/>`).reverse().join('')}${last ? `<ellipse cx="100" cy="${top}" rx="${wall(top) - 1}" ry="${label ? 4 : 3}" fill="${last}"/><ellipse cx="100" cy="${top}" rx="${wall(top) - 1}" ry="${label ? 4 : 3}" fill="#fff" opacity=".4"/>` : ''}</g>${ticks}</g>
+  <path d="M84 14V86L26.500 204Q17 229 43 229H157Q183 229 173.500 204L116 86V14M78 14H122" fill="none" stroke="var(--text)" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function tube(L) {   /* a measuring tube with one mark for each second */
+  const y = t => 280 - 240 * t / L; let marks = '';
+  for (let i = 0; i <= 20; i++) { const t = L * i / 20, big = i % 5 === 0; marks += `<path d="M72 ${y(t)}h${big ? 12 : 6}"/>` + (big ? `<text x="90" y="${y(t) + 5}">${t}</text>` : '') }
+  return `<svg class="tube" viewBox="0 0 116 296"><clipPath id="tb"><path d="M17.500 16V256a22.500 22.500 0 0 0 45 0V16Z"/></clipPath>
+  <g clip-path="url(#tb)"><g class="liq"><rect y="40" width="80" height="250"/><ellipse cx="40" cy="40" rx="22.500" ry="4.500"/><ellipse cx="40" cy="40" rx="22.500" ry="4.500" fill="#fff" opacity=".4"/></g></g>
+  <path d="M14 12V256a26 26 0 0 0 52 0V12M8 12H72" fill="none" stroke="var(--text)" stroke-width="1.75" stroke-linecap="round"/><path d="M23 54V236" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+  <g stroke="var(--soft)" stroke-width="1" fill="none">${marks.replace(/<text.*?<\/text>/g, '')}</g><g fill="var(--soft)" font-size="15">${(marks.match(/<text.*?<\/text>/g) || []).join('')}</g></svg>`;
+}
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 6L20 5"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+/* ---------- Home: subjects first ---------- */
+function box(s) {
+  const b = mem.get('best_' + s.name), face = `<span class="n">${b ? b.n + '/' + b.m : ''}</span><span class="sy">${esc(s.sy)}</span><span class="nm">${esc(s.name)}</span>`;
+  return `<button class="el" style="--c:${s.c};--best:${b ? 5 + 95 * b.n / b.m : 5}%" data-sub="${esc(s.name)}" aria-label="${esc(s.name)}${b ? `, best score ${b.n} out of ${b.m}` : ''}"><span class="face" aria-hidden="true">${face}</span><span class="face wet" aria-hidden="true">${face}</span></button>`;
+}
+function home() {
+  cancelAnimationFrame(raf); S = null;
+  document.body.classList.remove('playing'); $('home').hidden = false; $('play').hidden = true;
+  $('load').hidden = true; $('under').hidden = $('day').hidden = false;
+  $('streak').textContent = streak() > 1 ? streak() + ' days in a row' : '';
+  $('t' + limit()).checked = true;
+  $('table').innerHTML = SUBS.map(box).join('');
+  const d = today(), m = saved(d), begun = m && m.p.length, done = begun && m.p.length >= m.ids.length;
+  $('day').innerHTML = flask(begun ? wins(m).map(id => Q[id].s.c) : SUBS.map(s => s.c), begun ? m.ids.length : SUBS.length) +
+    `<div><h2>Today’s quiz</h2><p>${done ? `You got ${wins(m).length} out of ${m.ids.length}. The next one arrives in ${untilMidnight()}.` : begun ? `You’re on question ${m.p.length + 1} of ${m.ids.length}.` : 'All subjects mixed. Everyone in the world gets the same ten, and a new set arrives at midnight.'}</p></div><button class="solid" data-day="${d}">${done ? 'See answers' : begun ? 'Continue' : 'Start'}</button>`;
+}
+function invite() {   /* shown when someone opens a shared link */
+  const beat = num('beat', 0, 99), d = num('d', 0, today()), s = SUBS.find(x => x.name.toLowerCase() === (url.get('subject') || '').toLowerCase());
+  if (d === null && !s) return;
+  const n = s ? s.name : d === today() ? 'today’s quiz' : 'quiz ' + (d + 1);
+  $('invite').innerHTML = `<span>${beat === null ? `You’re invited to ${s ? 'the ' + esc(n) + ' quiz' : n}.` : `A friend got ${beat} right in ${esc(n)}. Can you beat that?`}</span><button class="solid" ${s ? `data-sub="${esc(s.name)}"` : `data-day="${d}"`}>Start</button>`;
+  $('invite').hidden = false;
+}
+
+/* ---------- Playing ---------- */
+const HOME_TITLE = document.title;
+/* Online, each quiz gets its own address and title. The back button then returns to the subjects,
+   and Google Analytics counts every quiz as its own page. */
+function openPage(title, query) {
+  track('page_view', { page_title: title });
+  if (!hosted) return;
+  document.title = title + ', Ten a Day';
+  history[history.state?.quiz ? 'replaceState' : 'pushState']({ quiz: 1 }, '', query);
+}
+function leave() {
+  if (S && S.i < N()) track('quiz_exit', { ...info(), question_number: S.i + 1 });
+  document.title = HOME_TITLE; home(); scrollTo(0, 0);
+}
+addEventListener('popstate', () => { if (S) leave() });
+const shuffle = (ids, r) => ids.map(id => mix(Q[id].o.map((_, k) => k), r(id)));
+function start(o) {
+  if (o.d !== undefined) {
+    const m = saved(o.d), ids = m ? m.ids : daily(o.d);
+    S = m ? { d: o.d, ids, ord: m.ord, p: m.p, t: m.t, f: m.f, i: m.p.length } : { d: o.d, ids, ord: shuffle(ids, id => rng(hash(id) + o.d)), p: [], t: [], i: 0 };
+  } else {
+    const ids = mix(SUBS.find(x => x.name === o.s).ids, Math.random).slice(0, PER_QUIZ).sort((a, b) => Q[a].level - Q[b].level);
+    S = { s: o.s, ids, ord: shuffle(ids, () => Math.random), p: [], t: [], i: 0 };
+  }
+  document.body.classList.add('playing'); $('home').hidden = true; $('play').hidden = false; scrollTo(0, 0);
+  if (limit()) $('glass').innerHTML = tube(limit());
+  openPage(isDay() ? 'Daily quiz ' + (S.d + 1) : S.s + ' quiz', isDay() ? '?d=' + S.d : '?subject=' + encodeURIComponent(S.s));
+  if (!S.p.length) track('quiz_start', info());
+  if (S.i >= N() && !S.f) { S.i = N() - 1; return next() }
+  show(true);
+}
+const keep = () => { if (isDay()) mem.set('day' + S.d, { ids: S.ids, ord: S.ord, p: S.p, t: S.t, f: S.f }) };
+function show(focus) {
+  cancelAnimationFrame(raf);
+  const n = N(), over = S.i >= n, L = limit(), sub = over ? (isDay() ? null : SUBS.find(x => x.name === S.s)) : Q[S.ids[S.i]].s;
+  if (sub) document.documentElement.style.setProperty('--c', sub.c);
+  $('cnt').textContent = over ? '' : `${S.i + 1} of ${n}`;
+  $('dots').innerHTML = S.ids.map((id, i) => `<i class="${S.p.length > i ? (hit(S, i) ? 'r' : 'w') : i === S.i ? 'now' : ''}" style="--c:${Q[id].s.c}"></i>`).join('');
+  $('timer').hidden = over || !L; $('bench').classList.toggle('off', over || !L);
+  if (over) return result(focus);
+  const q = Q[S.ids[S.i]], a = S.p.length > S.i, ok = a && hit(S, S.i);
+  $('card').innerHTML = `<p class="tag"><b aria-hidden="true">${esc(sub.sy)}</b>${esc(sub.name)}</p><h1 class="q" tabindex="-1" id="q">${esc(q.q)}</h1>
+  <div class="opts">${S.ord[S.i].map((o, k) => { const c = !a ? '' : o === 0 ? 'ok' : S.p[S.i] === k ? 'no' : 'dim'; return `<button class="opt ${c}" data-k="${k}" ${a ? 'aria-disabled="true"' : ''}><b>${'ABCD'[k]}</b><span>${esc(q.o[o])}</span>${c === 'ok' ? TICK : c === 'no' ? CROSS : ''}</button>` }).join('')}</div>
+  <div class="why">${a ? `<p><strong class="${ok ? 'y' : 'x'}">${ok ? 'Right.' : S.p[S.i] < 0 ? 'Time’s up.' : 'Not this time.'}</strong> ${esc(q.why)}</p><button class="solid" id="next">${S.i < n - 1 ? 'Next question' : 'See my score'}</button>` : ''}</div>`;
+  if (!a) { t0 = performance.now(); if (L) run(L) }
+  if (!focus) return;
+  const el = a ? $('next') : $('q');
+  el.focus({ preventScroll: true });
+  if (!a) scrollTo(0, 0); else if (el.getBoundingClientRect().bottom > innerHeight - 18) el.scrollIntoView({ block: 'end' });
+}
+function run(L) {
+  end = performance.now() + L * 1000;
+  const T = $('timer'), step = () => {
+    const left = Math.max(0, end - performance.now()), s = Math.ceil(left / 1000);
+    T.style.setProperty('--p', calm ? s / L : left / (L * 1000));
+    $('sec').textContent = s; T.classList.toggle('low', left <= 5000);
+    if (left <= 0) return choose(-1);
+    raf = requestAnimationFrame(step);
+  };
+  step();
+}
+function choose(k) {
+  if (!S || S.i >= N() || S.p.length > S.i) return;
+  cancelAnimationFrame(raf);
+  const q = Q[S.ids[S.i]], s = k < 0 ? limit() : Math.min(limit() || 120, (performance.now() - t0) / 1000);
+  S.p.push(k); S.t.push(Math.round(s * 10) / 10);
+  const ok = hit(S, S.i);
+  track('question_answer', { ...info(), question: q.q.slice(0, 100), question_number: S.i + 1, question_subject: q.s.name, result: ok ? 'right' : k < 0 ? 'time_up' : 'wrong', seconds: Math.round(s) });
+  $('live').textContent = (ok ? 'Right. ' : (k < 0 ? 'Time’s up. ' : 'Not this time. ') + 'The answer is ' + q.o[0] + '. ') + q.why;
+  keep(); show(true);
+}
+function next() {
+  S.i++;
+  if (S.i >= N() && !S.f) {
+    S.f = 1; const n = score();
+    if (!isDay()) { const b = mem.get('best_' + S.s); S.best = !!b && n > b.n; if (!b || n > b.n) mem.set('best_' + S.s, { n, m: N() }) }
+    else if (S.d === today()) { const s = mem.get('streak'); if (!s || s.last !== S.d) mem.set('streak', { last: S.d, n: s && s.last === S.d - 1 ? s.n + 1 : 1 }) }
+    track('quiz_complete', { ...info(), score: n, questions: N(), seconds: secs() });
+    keep();
+  }
+  show(true);
+}
+
+/* ---------- Result and sharing ---------- */
+const link = via => hosted ? `${location.origin}${location.pathname}?${isDay() ? 'd=' + S.d : 'subject=' + encodeURIComponent(S.s)}&beat=${score()}&utm_source=${via}&utm_medium=social&utm_campaign=${isDay() ? 'quiz_' + (S.d + 1) : 'subject_quiz'}` : '';
+const message = via => `Ten a Day, ${isDay() ? 'quiz ' + (S.d + 1) : S.s}: ${score()}/${N()} in ${clock(secs())}\n${S.p.map((p, i) => hit(S, i) ? '🟩' : p < 0 ? '⬜' : '🟥').join('')}${link(via) ? '\n' + link(via) : ''}`;
+function result(focus) {
+  const n = score(), m = N(), r = n / m;
+  const mine = isDay() ? num('d', 0, today()) === S.d : (url.get('subject') || '').toLowerCase() === S.s.toLowerCase(), beat = mine ? num('beat', 0, 99) : null;
+  const others = isDay() ? [...new Set(S.ids.filter((_, i) => !hit(S, i)).map(id => Q[id].s))] : SUBS.filter(s => s.name !== S.s);
+  const facts = [`You answered in ${clock(secs())}.`, S.best && 'That’s your best score yet.', beat !== null && (n > beat ? `You beat your friend’s ${beat}.` : n === beat ? `You tied with your friend on ${beat}.` : `Your friend still leads with ${beat}.`), isDay() && S.d === today() && `The next quiz arrives in ${untilMidnight()}.`].filter(Boolean).join(' ');
+  $('card').innerHTML = `<div class="res">${flask(wins(S).map(id => Q[id].s.c), m, `A flask filled to ${n} out of ${m}`)}<div>
+    <h1 tabindex="-1" id="q">${r === 1 ? 'Full marks.' : r >= .8 ? 'Excellent.' : r >= .5 ? 'Well played.' : 'A good place to start.'}</h1>
+    <p class="score">${n}/${m}</p><p class="soft">${facts}</p>
+    <div class="row acts"><button class="solid" id="share">Share my score</button><a class="btn" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(message('whatsapp'))}">WhatsApp</a>${isDay() ? '' : `<button data-sub="${esc(S.s)}">Play again</button>`}</div>
+    <p class="soft" id="said" role="status"></p></div></div>
+  ${others.length ? `<h2 class="more">${isDay() ? 'Practise the ones you missed' : 'Try another subject'}</h2><div class="row">${others.map(s => `<button class="chip" style="--c:${s.c}" data-sub="${esc(s.name)}"><b aria-hidden="true">${esc(s.sy)}</b>${esc(s.name)}</button>`).join('')}</div>` : ''}
+  <details class="all"><summary>See every answer</summary><ol>${S.ids.map((id, i) => `<li><strong>${esc(Q[id].q)}</strong><br>${hit(S, i) ? 'You got it: ' : S.p[i] < 0 ? 'You ran out of time. It’s ' : `You chose ${esc(Q[id].o[S.ord[i][S.p[i]]])}. It’s `}<strong>${esc(Q[id].o[0])}</strong>.<br><span class="soft">${esc(Q[id].why)}</span></li>`).join('')}</ol></details>`;
+  if (focus) { $('q').focus({ preventScroll: true }); scrollTo(0, 0) }
+}
+async function share() {
+  const t = message('share'), sheet = navigator.share && hosted;
+  track('share', { method: sheet ? 'share_sheet' : 'copy', content_type: 'quiz_score', item_id: quizName(), score: score() });
+  if (sheet) { try { await navigator.share({ text: t }) } catch {} return }
+  try { await navigator.clipboard.writeText(t); $('said').textContent = 'Copied. Paste it into a chat.' } catch { $('said').textContent = t }
+}
+
+/* ---------- Clicks and keys ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k],[data-sub],[data-day],#next,#share,#wa,#back,#logo');
+  if (!b || !SUBS.length) return;
+  if (b.dataset.k) choose(+b.dataset.k);
+  else if (b.dataset.sub) start({ s: b.dataset.sub });
+  else if (b.dataset.day) start({ d: +b.dataset.day });
+  else if (b.id === 'next') next();
+  else if (b.id === 'share') share();
+  else if (b.id === 'wa') track('share', { method: 'whatsapp', content_type: 'quiz_score', item_id: quizName(), score: score() });
+  else if (S && hosted && history.state?.quiz) history.back(); else leave();
+});
+document.addEventListener('keydown', e => {   /* A to D or 1 to 4 picks an answer, Enter goes on */
+  if (e.ctrlKey || e.metaKey || e.altKey || $('data').open || !S || e.key.length !== 1) return;
+  const k = Math.max('abcd'.indexOf(e.key.toLowerCase()), '1234'.indexOf(e.key));
+  if (k > -1 && S.i < N() && S.p.length === S.i && k < S.ord[S.i].length) { e.preventDefault(); choose(k) }
+});
+for (const id of ['t20', 't40', 't0']) $(id).onchange = () => mem.set('time', +$(id).value);
+
+/* ---------- Start ---------- */
+const hot = window.claude?.hot;
+hot?.snapshot(() => ({ S }));
+async function boot(data) {
+  if (GA_ID && europe && !mem.get('ok') && !mem.get('off')) $('ask').hidden = false; else startGA();
+  track('page_view', { page_title: 'Home', came_from: url.get('utm_source') || (document.referrer && hosted ? new URL(document.referrer).hostname : 'direct') });
+  try {
+    const r = await fetch(QUESTIONS); if (!r.ok) throw Error(r.status);
+    const bytes = await r.arrayBuffer(); let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { text = new TextDecoder('windows-1252').decode(bytes) }
+    build(text);
+  } catch {
+    $('load').textContent = location.protocol === 'file:' ? 'This page reads its questions from questions.csv, which only works on a website. Upload both files, then open the page there.' : 'The questions didn’t load. Check your connection and reload the page.';
+    return;
+  }
+  home(); invite();
+  if (data?.S?.ids?.every(id => Q[id])) {
+    S = data.S; document.body.classList.add('playing'); $('home').hidden = true; $('play').hidden = false;
+    if (limit()) $('glass').innerHTML = tube(limit());
+    show();
+  }
+}
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
